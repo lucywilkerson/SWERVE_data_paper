@@ -74,9 +74,10 @@
 
 
 \begin{keypoints}
-\item enter point 1 here
-\item enter point 2 here
-\item enter point 3 here
+\item Access to GIC observation data can be limited.
+\item The SWERVE GIC dataset offers a centralized location for GIC data.
+\item Correction and rejection filters can be applied to clean GIC data and reject low-quality data.
+
 \end{keypoints}
 
 
@@ -102,7 +103,7 @@ Canada \cite{Cordell2024}, the US \cite{Wilkerson2026}, Mexico \cite{Caraballo20
 While GIC observations are essential for better understanding, predicting, and mitigating the impacts of GICs on power grids \cite{MacManus2025}, these data are not always openly available due to grid security concerns and most diagnostic data being owned by network operators \cite{Hapgood2016}. Furthermore, open GIC data have not always been cleaned or processed to ensure they are of a usable quality.
 For example,  \citeA{Wilkerson2026} found that out of 396 GIC monitors with data openly available through the North American Electric Reliability Corporation (NERC), 355 had poor data quality for the May 2024 ``Gannon" storm. A further analysis of the NERC dataset by \citeA{Waghule2026} found that, for 29 GMD events occurring between 2015-2025, $\sim10\%$ of GIC sites had data of good quality for each event. As a result, ensuring the accessibility and usability of measured GIC data that is openly available is of interest to the research community.
 
-In this paper, we present the Space Weather Event Response Validation \& Evaluation (SWERVE) GMD dataset, which includes GIC monitor and supplemental ground magnetometer data during $\sim80$ GMD events since 2000. These data are collected from public data releases and open-access publications globally. Additionally, we present several algorithms for GIC data correction and site selection that correct for baseline offset and large, nonphysical spikes, identify common issues with GIC data (e.g., data gaps, low signal), and flag GIC monitor sites with these issues for exclusion from analysis. 
+In this paper, we present the Space Weather Event Response Validation \& Evaluation (SWERVE) GMD dataset, which includes GIC monitor and supplemental ground magnetometer data during $\sim80$ GMD events since 2000. These data are collected from public data releases and open-access publications globally. Additionally, we present several algorithms for GIC data correction and site rejection that correct for baseline offset and large, nonphysical spikes, identify common issues with GIC data (e.g., data gaps, low signal), and flag GIC monitor sites with these issues for exclusion from analysis. 
 
 \section{Data}
 
@@ -112,6 +113,8 @@ However, these sensors are expensive and difficult to maintain, and, as a result
 
 
 DMM was first developed as a way to quantify GICs in pipelines in Alaska \cite{Campbell1980}, but has since been adapted and applied to power networks as an indirect GIC observation method (\citeA{Makinen1993}; \citeA{Matandirotya2016}). The method uses two magnetometers, one at a remote site perpendicular to the power line that serves as a reference measurement for the variation of the background magnetic field and one placed directly under the power line to measure any excess current flow in addition to the variation of the background magnetic field. The difference between the two measurements yields the magnetic field associated with the GIC, from which the GIC through the line can be inferred using Ampère's Law or the Biot-Savart Law. While DMM is often not used by power grid operators due to the complications of deriving indirect measurements \cite{Marsal2021}, it is employed by researchers as DMM is cheaper and more flexible since it does not require direct access to substations \cite{Parry2024}.
+
+The DMM data available in SWERVE are the raw magnetometer data, labeled with either ``line" for the underline magnetometer or ``ref" for the reference background magnetometer. GIC has not been calculated from these sources as the network line orientation is needed for the calculation was not readily available for all sources. As such, data in this paper referred to as "GIC data" are exclusively directly observed GIC data from Hall probe monitors.
 
 \subsection{Data Sources}
 %NERC, idk if we can include TVA? Talk about mandatory NERC reporting and add details of NERC ERO portal.
@@ -126,7 +129,9 @@ Of these open-access published datasets, three were categorized as either ``annu
 Figure~\ref{fig:availability} shows the time coverage of each of the sources compiled in SWERVE, including NERC. While the earliest source includes data from 2003, a majority of the sources contain data for Solar Cycles 24 and 25. 
 Figure~\ref{fig:availability} also shows the spatial coverage of all measurement sites with data available in SWERVE split by measurement type: Hall GIC (564 unique sites), DMM GIC (37 unique sites), and magnetometer B (189 unique sites). The Hall GIC observations are primarily concentrated in North America, as expected due to the NERC dataset accounting for 520 of the 564 direct GIC monitor sites. The DMM measurement sites are less numerous and mostly concentrated in western Europe. The ground magnetometers have the most scatter, primarily due to the spread of the INTERMAGNET dataset \cite{}. 
 As ground magnetometer data are not the primary focus of this paper, only ground magnetometer data included in GIC data publications or available through the INTERMAGNET dataset are compiled in SWERVE.
-[INCLUDE TABLE W ALL CITATIONS IN APPENDIX]
+A table with all of the sources used in SWERVE, along with their citations, is included in the Appendix.
+
+FMI pipeline GIC measurements, while open-access, are not included in SWERVE due to SWERVE's unique focus on electrical system and the difficulty of integrating such a large data set into the repository. Additionally, SANSA open-access DMM measurements are not included in SWERVE as they have expressed a preference for researchers to access data through their data center.
 
 \subsection{Data Content}
 The data collected from NERC includes GIC monitor and ground magnetometer data at NERC sites for 40 storms over North America. The selected storms include all storms through the end of March 2026 listed on NERC ERO portal. 
@@ -154,15 +159,13 @@ Additionally, ground magnetometer data from INTERMAGNET can be included for any 
 \clearpage
 
 %\begin{table}
-\input{table1.tex}
+%\input{table1.tex}
 %\caption{List of GIC papers and their data contents.}
 %\label{table:gic_papers}
 %\end{table}
-\clearpage
+%\clearpage
 
 \subsection{Data Samples}
-
-The DMM data available in SWERVE are the raw magnetometer data, labeled with either ``line" for the underline magnetometer or ``ref" for the reference background magnetometer. GIC has not been calculated from these sources as the network line orientation is needed for the calculation was not readily available for all sources.
 
 The quality of observed GIC data
 
@@ -171,13 +174,13 @@ Show sample GIC data, stack plots, etc. and discuss
 %\subsection{Metadata}
 %Describe metadata tables
 
-\section{GIC Timeseries Correction and Selection}
+\section{GIC Timeseries Correction and Rejection}
+
+To ensure GIC data quality, we have developed an algorithm to determine potential problems with the GIC data. This algorithm can be divided into two categories: data correction, or correction filters, and site rejection, or rejection filters.
+For each GMD event, a period of heightened GIC activity, called the ``storm time" is defined using Dst from the OMNI dataset \protect\cite{OMNI2020_1hr} retrieved via the HAPI \protect\cite{Weigel2021} server. Initially, the storm start and storm stop times were determined visually from GIC timeseries for 40 NERC events. After comparing these start/stop times to the respective Dst timeseries, the storm start time is generally defined as the time at which the maximum Dst value occurs before the Dst minimum, often correlated with sudden storm commencement. The storm stop time is defined as the time after the Dst minimum where the Dst value is now half of the minimum value. These definitions are general and the storm time can be defined manually.
+The rejection algorithm then inspects data from each GIC monitor site available during the storm selectively within given ``storm time" range because some monitors only collect high quality data during periods of high activity. 
 
 \subsection{Correction Filters}
-
-To ensure GIC data quality, we have developed an algorithm to determine potential problems with the GIC data. This algorithm can be divided into two categories: data correction, or correction filters, and site selection, or selection filters.
-For each GMD event, a period of heightened GIC activity, called the ``storm time" is defined using Dst from the OMNI dataset \protect\cite{OMNI2020_1hr} retrieved via the HAPI \protect\cite{Weigel2021} server. Initially, the storm start and storm stop times were determined visually for 25 NERC events. After comparing these start/stop times to the respective Dst timeseries, the storm start time is generally defined as the time at which the maximum Dst value occurs before the Dst minimum, often correlated with sudden storm commencement. The storm stop time is defined as the time after the Dst minimum where the Dst value is now half of the minimum value. These definitions are general and can be adjusted manually.
-Our selection algorithm then inspects data from each GIC monitor site available during the storm selectively within given ``storm time" range because some monitors only collect high quality data during periods of high activity. 
 
 First, two correction filters are applied to clean the raw GIC data. The first correction filter detects large, nonphysical spikes and removes them and surrounding points. The second correction filter corrects for GIC timeseries with a baseline offset. If the magnitude of the mean GIC value over the entire dataset is greater than an externally set offset threshold, the mean value is subtracted from the full timeseries.
 
@@ -185,13 +188,13 @@ There are two spike filter options that can be chosen by the user.
 The first method of spike detection and removal is a difference filter, which defines a spike as having a sudden, sharp peak that is large compared to the local standard deviation. For each GIC timeseries, the difference between each point was used as a proxy for the first derivative, and the difference between each difference, shifted by one, was used as a proxy for the second derivative. The windows used to compute the local difference, second difference, and standard deviation can be set externally, as can the thresholds used for spike detection. If at a given point the difference and second difference are above their set thresholds while the standard deviation is below its threshold, then the point is marked as a spike.
 The second spike detection and removal method uses the median value of a moving window. For each GIC timeseries, a window of given size is moved throughout the duration of the data, and the median value in the window is calculated. The absolute difference between the center point of the window and the median value of the window is then calculated. If this difference is above an externally set threshold, then the point is marked as a spike.
 
-The threshold for what is considered a baseline offset, spike thresholds, and window sizes to remove spikes can all be set externally by the user to make the correction filters as selective as needed. Additionally, there is an option to resample the measured data to a certain sampling rate (default 1~min) to aid in measured-modeled GIC comparison as models typically have a lower data frequency due to the computational cost of getting timeseries results on such a fine scale. This resampling is done after the selection algorithm, described in the next section, has been applied.
+The threshold for what is considered a baseline offset, spike thresholds, and window sizes to remove spikes can all be set externally by the user to make the correction filters as selective as needed. Additionally, there is an option to resample the measured data to a certain sampling rate (default 1~min) to aid in measured-modeled GIC comparison as models typically have a lower data frequency due to the computational cost of getting timeseries results on such a fine scale. This resampling is done after the rejection algorithm, described in the next section, has been applied.
 
-\subsection{Selection Criteria}
-Once the correction filters have been applied, the selection algorithm checks to see if all  the GIC values positive or negative at the given site, as GIC values should fluctuate around a baseline of 0~A. All other selection criteria presented in this section can have their thresholds changed externally, and each option can be turned off if desired. The selection filters account for five common issues found in the measured GIC data: consistently low values throughout the storm duration, excess levels of noise, large gaps in the data during the storm, low data sampling rate, and constant values during the storm. 
+\subsection{Rejection Criteria}
+Once the correction filters have been applied, the rejection algorithm checks to see if all  the GIC values positive or negative at the given site, as GIC values should fluctuate around a baseline of 0~A. Similarly, sites with data that was offset but still visually had a lower bound are rejected. All other rejection criteria presented in this section can have their thresholds changed externally, and each option can be turned off if desired. The rejection filters account for five common issues found in the measured GIC data: consistently low values throughout the storm duration, excess levels of noise, large gaps in the data during the storm, low data sampling rate, and constant values during the storm. 
 
 Removing sites with low signal is sometimes a step performed in GIC analysis as very low-amplitude GICs are unlikely to cause thermal impacts on transformer performance; however, the exact threshold at which a transformer is thermally impacted depends not only on the amplitude of the GIC, but also on its duration and the physical characteristics of the transformer such as design and current condition \cite{NERC2017}. 
-To check for consistent low signal, the selection filter flags all sites that have all values within a set threshold (default $\pm4$~A). 
+To check for consistent low signal, the rejection filter flags all sites that have all values within a set threshold (default $\pm4$~A). 
 
 Noise in the data is defined by comparing standard deviation of the data pre-storm to the standard deviation during storm. If the standard deviation of the data before the storm is greater than a set ratio of the standard deviation during the storm (default $1/4$), then the site is flagged as noisy. The default value is based on visual inspection of GIC data for the May 2024 Gannon storm and should be lowered for weaker storms.
 
@@ -201,7 +204,7 @@ NERC's data reporting requirements advise that device sampling rates should be b
 
 To test the correction filters, three test timeseries were developed. The first was a random walk centered on zero with inserted spikes every 3~hr, alternating between positive and negative and increasing in magnitude. The second was a sine wave with an offset baseline (both positive and negative offsets were tested). The third was a combination, a random walk with spikes inserted as before and with an offset. Figure~\ref{} shows examples of these test timeseries before and after the correction filters were applied with default options.
 
-To test the selection algorithm, several test timeseries were created, each related to a specific selection criterion. These test data include: a timeseries with all values within $\pm4$~A, a random timeseries with larger amplitudes during storm time, a timeseries with gaps of various sizes added every 3~hours, a timeseries with a sampling rate of 10~min, and a timeseries with periods of constant values varying in length every 3 hours. Combinations of these tests and the tests for the correction filters were also made to ensure corrected data still passed through the selection filters properly. Examples of these test timeseries are shown in Figure~\ref{}.
+To test the rejection algorithm, several test timeseries were created, each related to a specific rejection criterion. These test data include: a timeseries with all values within $\pm4$~A, a random timeseries with larger amplitudes during storm time, a timeseries with gaps of various sizes added every 3~hours, a timeseries with a sampling rate of 10~min, and a timeseries with periods of constant values varying in length every 3 hours. Combinations of these tests and the tests for the correction filters were also made to ensure corrected data still passed through the rejection filters properly. Examples of these test timeseries are shown in Figure~\ref{}.
 
 Outputs of diagnostic plots, visual/manual validation
 
@@ -227,9 +230,9 @@ The authors declare there are no conflicts of interest for this manuscript.
 \acknowledgments
 Enter acknowledgments here. This section is to acknowledge funding, thank colleagues, enter any secondary affiliations, and so on.
 
-\section*{Supplemental Information}
+\section*{Appendix}
 %\begin{table}
-\input{table.tex}
+\input{table1.tex}
 %\caption{List of GIC papers and their data contents.}
 %\label{table:gic_papers}
 %\end{table}
