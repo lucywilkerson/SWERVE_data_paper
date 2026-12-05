@@ -127,7 +127,9 @@ Other GIC data was compiled from open-access publications. These data span GIC m
 Table~\ref{} contains information on each of these sources, including type of data available and the date ranges contained in each dataset.
 Of these open-access published datasets, three were categorized as either ``annual", having continuous years worth of data including quiet times, and thirteen were ``event-partitioned", having data only during defined GMD events. 
 Figure~\ref{fig:availability} shows the time coverage of each of the sources compiled in SWERVE, including NERC. While the earliest source includes data from 2003, a majority of the sources contain data for Solar Cycles 24 and 25. 
-Figure~\ref{fig:availability} also shows the spatial coverage of all measurement sites with data available in SWERVE split by measurement type: Hall GIC (564 unique sites), DMM GIC (37 unique sites), and magnetometer B (189 unique sites). The Hall GIC observations are primarily concentrated in North America, as expected due to the NERC dataset accounting for 520 of the 564 direct GIC monitor sites. The DMM measurement sites are less numerous and mostly concentrated in western Europe. The ground magnetometers have the most scatter, primarily due to the spread of the INTERMAGNET dataset \cite{}. 
+Figure~\ref{fig:availability} also shows the spatial coverage of all measurement sites with data available in SWERVE split by measurement type: Hall GIC (564 unique sites), DMM GIC (37 unique sites), and magnetometer B (189 unique sites). The Hall GIC observations are primarily concentrated in North America, as expected due to the NERC dataset accounting for 520 of the 564 direct GIC monitor sites. 
+In total, SWERVE includes 11,945 unique measured GIC datasets, covering 67 GMD events.
+The DMM measurement sites are less numerous and mostly concentrated in western Europe. The ground magnetometers have the most scatter, primarily due to the spread of the INTERMAGNET dataset \cite{}. 
 As ground magnetometer data are not the primary focus of this paper, only ground magnetometer data included in GIC data publications or available through the INTERMAGNET dataset are compiled in SWERVE.
 A table with all of the sources used in SWERVE, along with their citations, is included in the Appendix.
 
@@ -151,7 +153,7 @@ Additionally, ground magnetometer data from INTERMAGNET can be included for any 
     \centering
     \includegraphics[width=1.0\textwidth]{measured_locations.pdf}
     \includegraphics[width=1.0\textwidth]{availability_plot.pdf}
-    \caption{Map of all site locations for measured data including 564 Hall GIC probes (GIC measured), 37 DMM magnetometers (DMM measured), and 189 ground magnetometers (B measured and INTERMAG) (top) and visualization of data sources included in SWERVE and their timeseries coverage (bottom). The March 2015 ``St. Partick's Day" storm and the May 2024 ``Gannon" storm are marked with a green and magenta dashed line, respectively. Sources Bor, MAGE, OpenGGCM, SWMF, and SWUG only include data from the ``Gannon" storm as none of these sources include GIC observations. Dates between 2008 and 2013 have been omitted as no data other than INTERMAGNET data is in SWERVE between those dates. Note that data windows shorter than 10 days have been padded to be 10 days for visibility.}
+    \caption{Map of all site locations for measured data including 564 Hall GIC probes (GIC measured), 37 DMM magnetometers (DMM measured), and 190 ground magnetometers (B measured and INTERMAG) (top) and visualization of data sources included in SWERVE and their timeseries coverage (bottom). The March 2015 ``St. Partick's Day" storm and the May 2024 ``Gannon" storm are marked with a green and magenta dashed line, respectively. Sources Bor, MAGE, OpenGGCM, SWMF, and SWUG only include data from the ``Gannon" storm as none of these sources include GIC observations. Dates between 2008 and 2013 have been omitted as no data other than INTERMAGNET data is in SWERVE between those dates. Note that data windows shorter than 10 days have been padded to be 10 days for visibility.}
     \label{fig:availability}
 \end{figure}
 
@@ -165,9 +167,9 @@ Additionally, ground magnetometer data from INTERMAGNET can be included for any 
 %\end{table}
 %\clearpage
 
-\subsection{Data Samples}
+\subsection{Data Processing and Samples}
 
-The quality of observed GIC data
+The metadata and data from each site was processed into a common format for ease of readability. The metadata files include
 
 Show sample GIC data, stack plots, etc. and discuss
 
@@ -191,6 +193,7 @@ The second spike detection and removal method uses the median value of a moving 
 The threshold for what is considered a baseline offset, spike thresholds, and window sizes to remove spikes can all be set externally by the user to make the correction filters as selective as needed. Additionally, there is an option to resample the measured data to a certain sampling rate (default 1~min) to aid in measured-modeled GIC comparison as models typically have a lower data frequency due to the computational cost of getting timeseries results on such a fine scale. This resampling is done after the rejection algorithm, described in the next section, has been applied.
 
 \subsection{Rejection Criteria}
+\label{section:reject}
 Once the correction filters have been applied, the rejection algorithm checks to see if all  the GIC values positive or negative at the given site, as GIC values should fluctuate around a baseline of 0~A. Similarly, sites with data that was offset but still visually had a lower bound are rejected. All other rejection criteria presented in this section can have their thresholds changed externally, and each option can be turned off if desired. The rejection filters account for five common issues found in the measured GIC data: consistently low values throughout the storm duration, excess levels of noise, large gaps in the data during the storm, low data sampling rate, and constant values during the storm. 
 
 Removing sites with low signal is sometimes a step performed in GIC analysis as very low-amplitude GICs are unlikely to cause thermal impacts on transformer performance; however, the exact threshold at which a transformer is thermally impacted depends not only on the amplitude of the GIC, but also on its duration and the physical characteristics of the transformer such as design and current condition \cite{NERC2017}. 
@@ -207,6 +210,9 @@ To test the correction filters, three test timeseries were developed. The first 
 To test the rejection algorithm, several test timeseries were created, each related to a specific rejection criterion. These test data include: a timeseries with all values within $\pm4$~A, a random timeseries with larger amplitudes during storm time, a timeseries with gaps of various sizes added every 3~hours, a timeseries with a sampling rate of 10~min, and a timeseries with periods of constant values varying in length every 3 hours. Combinations of these tests and the tests for the correction filters were also made to ensure corrected data still passed through the rejection filters properly. Examples of these test timeseries are shown in Figure~\ref{}.
 
 Outputs of diagnostic plots, visual/manual validation
+
+Of the total 11,963 GIC timeseries available during storm periods (including segments of ``annual" data), [Y] were found to have errors using the default filters described in section~\ref{section:reject}. This result is not entirely unexpected, as
+Additionally, data collected a low-latitude sites are more likely to be flagged for noise and low signal due to their geographic location.
 
 \section{Summary}
 The SWERVE GMD dataset contains both raw and filtered GIC data from global sources, openly accessible. 
