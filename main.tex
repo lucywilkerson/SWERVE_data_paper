@@ -100,7 +100,7 @@ Geomagnetic disturbances (GMDs) cause many natural space weather hazards, includ
 
 GICs are recognized as a ``potential catastrophic natural hazard" \cite{Lugaz2020} due to their impact on essential infrastructure consisting of long systems of electrical conductors, such as pipelines (\citeA{Khanal2019}; \citeA{Ingham2025}), submarine cables (\citeA{Meloni1983}; \citeA{Chakraborty2022}; \citeA{Boteler2024}), mine shovels \cite{Cordell2026}, railway signaling and switching systems (\citeA{Love2019}; \citeA{Boteler2020}; \citeA{Patterson2024}), and electrical power transmission networks (\citeA{Gaunt2015}; \citeA{MacManus2025}). 
 The impact of GICs on power grids has been of particular interest since the 1989 Hydro-Québec blackout \cite{Bolduc2002}, in addition to GIC-related transformer failures in New Zealand in November 2001 \cite{Marshall2012} and South Africa in October 2003 \cite{Gaunt2007}, both of which notably occurred at middle latitudes. Most recently, a regional power outage in Australia associated with the 19 January 2026 geomagnetic storm left about 8,000 customers without power for approximately 30~min \cite{Mandow2026}.
-These impacts and events have motivated GIC research globally, with studies using data from Canada \cite{Cordell2024}, the US \cite{Wilkerson2026}, Mexico \cite{Caraballo2023}, Brazil \cite{Espinosa2023}, Uruguay \cite{Caraballo2013},  Ethiopia \cite{Liu2018}, South Africa \cite{Ngwira2011}, Ireland \cite{Blake2018}, the UK \cite{Hubert2024}, Spain \cite{Torta2023}, Portugal \cite{AlvesRibeiro2023}, Italy \cite{Pignatiello2026}, Austria \cite{Bailey2022}, Sweden \cite{Rosenqvist2025}, Finland \cite{Waghule2024}, India \cite{Vishnupriya2025}, New Zealand \cite{MacManus2025}, Australia \cite{Waters2025}, Japan \cite{Watari2025}, China \cite{Zhang2020}, and elsewhere (see \citeA{Kelbert2019}). Furthermore, recent socioeconomic models show that power grid disruptions, particularly transformer failures, due to GICs can negatively impact a nation's GDP irregardless of latitude (\citeA{Oughton2017}; \citeA{Oughton2018}; \citeA{Oughton2025}). 
+These impacts and events have motivated GIC research globally, with studies using data from Canada \cite{Cordell2024}, the US \cite{Wilkerson2026}, Mexico \cite{Caraballo2023}, Brazil \cite{Espinosa2023}, Uruguay \cite{Caraballo2013},  Ethiopia \cite{Liu2018}, South Africa \cite{Ngwira2011}, Ireland \cite{Blake2018}, the UK \cite{Hubert2024}, Spain \cite{Torta2023}, Portugal \cite{AlvesRibeiro2023}, Italy \cite{Pignatiello2026}, Austria \cite{Bailey2022}, Sweden \cite{Rosenqvist2025}, Finland \cite{Waghule2024}, India \cite{Vishnupriya2025}, New Zealand \cite{MacManus2025}, Australia \cite{Waters2025}, Japan \cite{Watari2025}, China \cite{Zhang2020}, and elsewhere (see \citeA{Kelbert2019}). Furthermore, recent socioeconomic models show that power grid disruptions, particularly transformer failures, due to GICs can impact a nation's GDP irregardless of latitude (\citeA{Oughton2017}; \citeA{Oughton2018}; \citeA{Oughton2025}). 
 
 GIC observations are essential for better understanding, predicting, and mitigating the impacts of GICs on power grids \cite{MacManus2025}. However, these data are not always openly available because, like most diagnostic data, they are owned by network operators, who are hesitant to share them openly due to grid security concerns \cite{Hapgood2016}. Although much GIC data has become available in the past decade, there are often data quality issues; even in data published with a journal article, only the raw data is sometimes provided, and additional quality control is needed before using.
 For example, \citeA{Wilkerson2026} found that out of 396 GIC monitors with data openly available through the North American Electric Reliability Corporation (NERC), 355 (or $\sim90\%$) had poor data quality for the May 2024 ``Gannon" storm. A further analysis of the NERC dataset by \citeA{Waghule2026} found that, for 29 GMD events occurring between 2015-2025, $\sim10\%$ of GIC sites had ``good quality" data for each event. As a result, ensuring the accessibility and usability of measured GIC data that is openly available is of interest to the research community.
@@ -227,10 +227,28 @@ To test the rejection algorithm, several test timeseries were created, each rela
 
 Because no one filter will perfectly reject every poor-quality GIC timeseries, SWERVE outputs diagnostic plots for visual/manual validation of filtering at the end of data processing. Examples of these plots showing GIC timeseries from the 10 October 2024 event that were rejected for each of the criteria using default parameters are shown in figure~\ref{fig:rejection}. These timeseries were chosen because they each were rejected by a specific filter. A majority of rejected timeseries are rejected by more than one filter.
 
-Overall, the most common cause for rejection was excessive noise (8,066), and the least common was clamping (362). Of the total 11,963 GIC timeseries available during storm periods (including segments of ``annual" data), 11,518 were rejected using the default filters described in section~\ref{section:reject}. This result is not entirely unexpected because only $\sim10\%$ of the NERC GIC data, which comprise a majority of SWERVE, are expected to be of scientific quality (see \citeA{Waghule2026}).
+Overall, the most common cause for rejection was excessive noise (8,066), and the least common was clamping (362). Table~\ref{table:rejection} has a complete list of the rejection criteria from most to least common. Of the total 11,963 GIC timeseries available during storm periods (including segments of ``annual" data), 11,518 were rejected using the default filters described in section~\ref{section:reject}. This result is not entirely unexpected because only $\sim10\%$ of the NERC GIC data, which comprise a majority of SWERVE, are expected to be of scientific quality (see \citeA{Waghule2026}).
 Additionally, data collected at low-latitude sites are more likely to be flagged for noise and low signal due to geographic location. 
 
+\clearpage
 
+\begin{table}
+\centering
+    \begin{tabular}{l|c}
+        \textbf{Rejection criterion} & \textbf{Count} \\
+        \hline
+        Excessive noise & 8,066 \\
+        Large widows of constant values   & 7,843 \\
+        Low signal   & 7,139 \\
+        Low sampling rate   & 3,978 \\
+        All values positive/negative   & 1,144 \\
+        Duplicate time stamps   & 750 \\
+        Large gaps in data  & 569 \\
+        Clamped timeseries   & 362 \\
+    \end{tabular}
+\caption{List of GIC rejection criteria sorted by how frequently sites were rejected for each reason. Of the 11,518 GIC timeseries rejected, 8,931 were rejected for more than one reason.}
+\label{table:rejection}
+\end{table}
 
 \begin{figure}[h]
      \centering
@@ -262,6 +280,8 @@ Additionally, data collected at low-latitude sites are more likely to be flagged
         \caption{Examples of rejected GIC timeseries from the 10 October 2024 storm. Plots show sites with high signal-to-noise ratio (a), long periods of constant data (b), low signal (c), low sampling rate (d), positive values/clamped timeseries (e), and duplicate time stamps (f).}
         \label{fig:rejection}
 \end{figure}
+
+\clearpage
 
 \section{Summary}
 SWERVE provides a central location for measured GIC data, all provided in a common file format and pre-processed to improve the accessibility of data essential for determining GIC risk and validating GIC models.
