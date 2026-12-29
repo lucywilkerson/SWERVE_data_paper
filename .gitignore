@@ -8,3 +8,4 @@ add_column.py
 md_to_latex.py
 sort_md.py
 table1.py
+add_labels.py
