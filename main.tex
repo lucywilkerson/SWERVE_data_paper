@@ -110,11 +110,11 @@ In this paper, we present the SWERVE (originally short for Space Weather Event R
 \section{Data}
 
 \subsection{Data Collection}
-There are two primary methods of observing GICs in a given power system: directly using a Hall effect sensor and indirectly using differential magnetometer measurements (DMMs), also referred to as differential magnetometer method \cite{Parry2024}. Hall effect sensors measure DC component of the current, akin to GIC, flowing through the grounded neutral wire at a substation (\citeA{Parry2024}; \citeA{Marsal2021}).
+There are two primary methods of observing GICs in a given power system: directly using a Hall effect sensor and indirectly using differential magnetometer measurements (DMMs) \cite{Parry2024}. Hall effect sensors measure DC component of the current, akin to GIC, flowing through the grounded neutral wire at a substation (\citeA{Parry2024}; \citeA{Marsal2021}).
 However, these sensors are expensive and difficult to maintain, and, as a result, their use globally is limited \cite{Hubert2020}. Examples of regions with studies done using reported measurements from Hall effect sensors include Alberta, Canada \cite{Parry2024}, New Zealand \cite{MacManus2025}, and Japan \cite{Watari2025}.
 
 
-DMM techniques were first developed as a way to quantify GICs in pipelines in Alaska \cite{Campbell1980}, but have since been adapted and applied to power networks as an indirect GIC observation method (\citeA{Makinen1993}; \citeA{Matandirotya2016}). The method uses two magnetometers, one at a remote site perpendicular to the power line and the other directly under the power line.
+DMM techniques were first developed as a way to quantify GICs in pipelines in Alaska \cite{Campbell1980}, but have since been adapted and applied to power networks as an indirect GIC observation method (\citeA{Makinen1993}; \citeA{Matandirotya2016}). This method uses two magnetometers, one at a remote site perpendicular to the power line and the other directly under the power line.
 At each of the two sites, the horizontal B-field components perpendicular to the direction of the power line are determined. 
 The difference between the two measurements is approximately the magnetic field associated with the GIC, from which the GIC can be determined using the Biot-Savart Law. DMM is often employed by researchers because it does not require direct access to substations \cite{Parry2024}.
 
@@ -177,7 +177,7 @@ The metadata and data from each site was processed into a common format for ease
 
 To process the timeseries data, the first adjustment was correcting for sites that had data timestamps in local time rather than in UTC. Additionally, if the site is one of the NERC sites with the GIC monitor on the ``neutral of a single phase transformer", its data is multiplied by a factor of three (see section~\ref{sect:data content}). Timeseries of measured magnetometer data are separated by component (either $B_x$, $B_y$, $B_z$ or $B_N$, $B_E$, $B_v$ for the NERC magnetometers).  
 The resulting dataset is considered the ``original" timeseries.
-If the timeseries is of measured GIC, it is then run through the correction and rejection filters described in detail in section~\ref{sect:filters}. For magnetometer data, The baseline is subtracted from component, and the horizontal component of the magnetic field ($B_H$) is calculated. All timeseries are cropped to the ``storm time" and saved as a ``modified" timeseries. Both the original and modified timeseries are available through the SWERVE outputs.
+If the timeseries is measured GIC, it is then run through the correction and rejection filters described in detail in section~\ref{sect:filters}. For magnetometer and DMM data, the baseline is subtracted from component, and the horizontal component of the magnetic field ($B_H$) is calculated. All timeseries are cropped to the ``storm time" and saved as a ``modified" timeseries. Both the original and modified timeseries are available through the SWERVE outputs.
 
 
 %\subsection{Metadata}
