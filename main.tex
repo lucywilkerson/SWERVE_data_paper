@@ -135,7 +135,7 @@ Figure~\ref{fig:availability} also shows the spatial coverage of all measurement
 In total, SWERVE includes 11,945 unique measured GIC datasets, covering 78 GMD events.
 The DMM measurement sites are fewer and mostly located in western Europe. The ground magnetometers have the most scatter, primarily due to the spread of the INTERMAGNET dataset \cite{Intermagnet}. 
 Because ground magnetometer data are not the primary focus of this paper, only ground magnetometer data included in GIC data publications are compiled in SWERVE.
-INTERMAGNET data from their HAPI server \cite{Weigel2021} are optionally available in SWERVE formatting.
+INTERMAGNET data via their Heliophysics Application Programmer's Interface (HAPI; \citeA{Weigel2021}) server are optionally available in SWERVE formatting.
 A table with all of the sources used in SWERVE, along with their citations, is included in the Appendix.
 
 \subsection{Data Content}
@@ -187,7 +187,7 @@ If the timeseries is of measured GIC, it is then run through the correction and 
 \label{sect:filters}
 
 We have developed algorithms to determine potential problems with the GIC data. These algorithms can be divided into two categories: data correction, or correction filters, and dataset rejection, or rejection filters.
-For each GMD event, a period of heightened GIC activity, called the ``storm time" is defined using Dst from the OMNI dataset \protect\cite{OMNI2020_1hr} retrieved via their HAPI \protect\cite{Weigel2021} server. Initially, the storm start and storm stop times were determined visually from GIC timeseries for 40 NERC events. After comparing these start/stop times to the respective Dst timeseries, the storm start time is generally defined as the time at which the maximum Dst value occurs before the Dst minimum, often correlated with sudden storm commencement. The storm stop time is defined as the time after the Dst minimum where the Dst value is now half of the minimum value. These definitions are general, and the storm time can be defined manually using a configuration option.
+For each GMD event, a period of heightened GIC activity, called the ``storm time" is defined using Dst from the OMNI dataset \protect\cite{OMNI2020_1hr} retrieved via their HAPI server. Initially, the storm start and storm stop times were determined visually from GIC timeseries for 40 NERC events. After comparing these start/stop times to the respective Dst timeseries, the storm start time is generally defined as the time at which the maximum Dst value occurs before the Dst minimum, often correlated with sudden storm commencement. The storm stop time is defined as the time after the Dst minimum where the Dst value is now half of the minimum value. These definitions are general, and the storm time can be defined manually using a configuration option.
 The rejection algorithm then inspects data from each GIC monitor site available during the storm selectively within the given ``storm time" range. 
 In an initial inspection of the raw NERC GIC timeseries, some sites were found to have higher sampling rates during storm periods than during quiet times. As such, the data quality during the storm time is better for these sites.
 Additionally, most studies of GIC data consider primarily data during a storm since that is primarily when GIC risk is heightened.
